@@ -1,0 +1,62 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: sqlite:////app/storage/app.db
+      STORAGE_BACKEND: local
+      STORAGE_ROOT: /app/storage
+      SIGNING_PROVIDER: local
+      DEV_CERT_PATH: /app/certificates/development-cert.pem
+      DEV_KEY_PATH: /app/certificates/development-key.pem
+      CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
+      SHARE_LINK_BASE_URL: http://localhost:5173/shared
+    volumes:
+      - ./storage:/app/storage
+      - ./certificates:/app/certificates
+    # Ensures the dev certificate exists before the API starts, without
+    # baking a real key into the image layer.
+    entrypoint: >
+      sh -c "
+        if [ ! -f /app/certificates/development-cert.pem ]; then
+          python /app/scripts/create_dev_certificate.py;
+        fi &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+    depends_on:
+      - backend
+
+  # Placeholder service: SQLite is used by default (see DATABASE_URL above)
+  # and needs no separate container. Uncomment to develop against Postgres
+  # instead - the SQLAlchemy models are dialect-agnostic and only
+  # DATABASE_URL needs to change.
+  #
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_DB: digital_signature
+  #     POSTGRES_USER: app
+  #     POSTGRES_PASSWORD: app
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - pg_data:/var/lib/postgresql/data
+
+# volumes:
+#   pg_data:

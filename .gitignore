@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Env & secrets
+.env
+backend/.env
+
+# Certificates - NEVER commit real or dev keys
+certificates/*.pem
+certificates/*.key
+certificates/*.p12
+!certificates/.gitkeep
+
+# Storage - never commit uploaded/signed documents or the dev DB
+storage/original/*
+storage/signed/*
+storage/temp/*
+storage/*.db
+!storage/original/.gitkeep
+!storage/signed/.gitkeep
+!storage/temp/.gitkeep
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Test artifacts
+.pytest_cache/
+*.tsbuildinfo
